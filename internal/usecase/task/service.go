@@ -123,3 +123,29 @@ func validateUpdateInput(input UpdateInput) (UpdateInput, error) {
 
 	return input, nil
 }
+
+func (s *Service) ListToday(ctx context.Context) ([]taskdomain.Task, error) {
+	tasks, err := s.repo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	today := s.now()
+
+	var result []taskdomain.Task
+
+	for _, t := range tasks {
+		// если нет периодичности — просто возвращаем
+		if t.Recurrence == nil {
+			result = append(result, t)
+			continue
+		}
+
+		// если есть — проверяем правило
+		if t.Recurrence.Matches(today, t.CreatedAt) {
+			result = append(result, t)
+		}
+	}
+
+	return result, nil
+}

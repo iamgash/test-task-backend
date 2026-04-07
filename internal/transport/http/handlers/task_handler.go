@@ -164,3 +164,18 @@ func writeJSON(w http.ResponseWriter, status int, payload any) {
 
 	_ = json.NewEncoder(w).Encode(payload)
 }
+
+func (h *TaskHandler) ListToday(w http.ResponseWriter, r *http.Request) {
+	tasks, err := h.usecase.ListToday(r.Context())
+	if err != nil {
+		writeUsecaseError(w, err)
+		return
+	}
+
+	response := make([]taskDTO, 0, len(tasks))
+	for i := range tasks {
+		response = append(response, newTaskDTO(&tasks[i]))
+	}
+
+	writeJSON(w, http.StatusOK, response)
+}
